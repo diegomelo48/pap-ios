@@ -1,0 +1,40 @@
+
+name: Build iOS - PAP
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Compilar aplicativo iOS
+    runs-on: macos-15
+
+    steps:
+      - name: Baixar código do repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.1'
+          channel: stable
+          cache: true
+
+      - name: Verificar Flutter
+        run: flutter --version
+
+      - name: Instalar dependências
+        run: flutter pub get
+
+      - name: Compilar iOS
+        run: flutter build ios --release --no-codesign
+
+      - name: Armazenar aplicativo compilado
+        uses: actions/upload-artifact@v4
+        with:
+          name: PAP-iOS-build
+          path: build/ios/iphoneos/Runner.app
+          if-no-files-found: error
